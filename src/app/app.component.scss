@@ -1,0 +1,173 @@
+:host {
+    display: block;
+    height: 100vh;
+}
+
+.app-shell {
+    display: flex;
+    height: 100vh;
+    background: #f5f6fa;
+    color: #1a1d2e;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+    width: 240px;
+    background: #ffffff;
+    border-right: 1px solid #e8eaf0;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease;
+    flex-shrink: 0;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+}
+
+.app-shell.sidebar-collapsed .sidebar {
+    width: 64px;
+}
+
+.app-shell.sidebar-collapsed .nav-label,
+.app-shell.sidebar-collapsed .brand-name,
+.app-shell.sidebar-collapsed .store-badge span:last-child {
+    display: none;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 16px;
+    border-bottom: 1px solid #e8eaf0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #6c5ce7;
+}
+
+.brand-icon {
+    font-size: 1.4rem;
+}
+
+.toggle-btn {
+    background: #f0f0fd;
+    border: none;
+    color: #6c5ce7;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+
+    &:hover {
+        background: #e4e2fa;
+    }
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #6b7080;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+
+    &:hover {
+        background: #f5f5ff;
+        color: #1a1d2e;
+    }
+
+    &.active {
+        background: #f0f0fd;
+        color: #6c5ce7;
+        font-weight: 600;
+    }
+}
+
+// Nav icons using CSS content
+.nav-icon {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.icon-dashboard::before {
+    content: '■';
+    color: currentColor;
+}
+
+.icon-products::before {
+    content: '◆';
+    color: currentColor;
+}
+
+.icon-sales::before {
+    content: '●';
+    color: currentColor;
+}
+
+.icon-sync::before {
+    content: '↻';
+    color: currentColor;
+}
+
+.brand-icon::before {
+    content: '◆';
+    font-size: 1.4rem;
+}
+
+.sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid #e8eaf0;
+}
+
+.store-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: #9b9fb0;
+}
+
+.store-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
+    box-shadow: 0 0 6px #22c55e88;
+}
+
+/* ── Main ── */
+.main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+    background: #f5f6fa;
+}

@@ -1,0 +1,121 @@
+<div class="sync-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Data Sync</h1>
+            <p class="page-subtitle">Local POS → Central ERP</p>
+        </div>
+        <button class="btn-sync" (click)="triggerSync()" [disabled]="syncing || unsyncedSales.length === 0">
+            <span class="sync-icon" [class.spinning]="syncing">⟳</span>
+            {{ syncing ? 'Syncing... (Attempt ' + retryAttempt + '/' + maxRetries + ')' : 'Sync Now' }}
+        </button>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-item">
+            <div class="status-dot" [ngClass]="unsyncedSales.length > 0 ? 'dot-warn' : 'dot-ok'"></div>
+            <span>{{ unsyncedSales.length }} Unsynced</span>
+        </div>
+        <div class="status-sep">·</div>
+        <div class="status-item">
+            <div class="status-dot dot-ok"></div>
+            <span>Server Connected</span>
+        </div>
+        <div class="status-sep">·</div>
+        <div class="status-item">
+            <span class="retry-badge">Max {{ maxRetries }} Retries</span>
+        </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+
+    <div *ngIf="result" class="result-card">
+        <h3 class="result-title">Sync Complete</h3>
+        <div class="result-grid">
+            <div class="result-stat">
+                <div class="result-value">{{ result.totalReceived }}</div>
+                <div class="result-label">Received</div>
+            </div>
+            <div class="result-stat success">
+                <div class="result-value">{{ result.newlySynced }}</div>
+                <div class="result-label">Synced</div>
+            </div>
+            <div class="result-stat warn">
+                <div class="result-value">{{ result.duplicates }}</div>
+                <div class="result-label">Duplicates</div>
+            </div>
+            <div class="result-stat danger">
+                <div class="result-value">{{ result.failed }}</div>
+                <div class="result-label">Failed</div>
+            </div>
+        </div>
+        <div *ngIf="result.errors.length > 0" class="result-errors">
+            <p *ngFor="let e of result.errors" class="error-line">✕ {{ e }}</p>
+        </div>
+    </div>
+
+    <div class="info-card">
+        <h3 class="info-title">How Sync Works</h3>
+        <div class="sync-flow">
+            <div class="flow-step">
+                <div class="flow-icon">◉</div>
+                <div class="flow-label">POS creates sale</div>
+                <div class="flow-sub">Status: Pending</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <div class="flow-icon">⟳</div>
+                <div class="flow-label">Batch sent to server</div>
+                <div class="flow-sub">POST /sync-sales</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <div class="flow-icon">◈</div>
+                <div class="flow-label">Server deduplicates</div>
+                <div class="flow-sub">via UniqueSaleId</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <div class="flow-icon">✓</div>
+                <div class="flow-label">Marked as Synced</div>
+                <div class="flow-sub">Status: Synced</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="unsynced-section">
+        <h2 class="section-title">Pending / Failed Sales</h2>
+
+        <div *ngIf="loading" class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+
+        <div *ngIf="!loading && unsyncedSales.length === 0" class="empty-state">
+            <span class="empty-icon">✓</span>
+            <p>All sales are synced!</p>
+        </div>
+
+        <table *ngIf="!loading && unsyncedSales.length > 0" class="data-table">
+            <thead>
+                <tr>
+                    <th>Sale ID</th>
+                    <th>Store</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let sale of unsyncedSales">
+                    <td class="mono">{{ sale.uniqueSaleId | slice:0:28 }}...</td>
+                    <td>{{ sale.storeCode }}</td>
+                    <td>৳{{ sale.totalAmount | number:'1.2-2' }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="getStatusClass(sale.status)">{{ sale.status }}</span>
+                    </td>
+                    <td>{{ sale.saleTimestamp | date:'dd MMM, HH:mm' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

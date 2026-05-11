@@ -1,0 +1,120 @@
+<div class="sales-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">POS Sale Entry</h1>
+            <p class="page-subtitle">{{ storeCode }}</p>
+        </div>
+    </div>
+
+    <div *ngIf="successSale" class="receipt-card">
+        <div class="receipt-header">
+            <span class="receipt-icon">✓</span>
+            <div>
+                <div class="receipt-title">Sale Completed!</div>
+                <div class="receipt-id mono">{{ successSale.uniqueSaleId }}</div>
+            </div>
+            <div class="receipt-amount">৳{{ successSale.totalAmount | number:'1.2-2' }}</div>
+        </div>
+        <div class="receipt-meta">
+            <span class="badge badge-pending">{{ successSale.status }}</span>
+            <span class="receipt-time">{{ successSale.saleTimestamp | date:'dd MMM yyyy, HH:mm:ss' }}</span>
+        </div>
+        <button class="btn-ghost full-width mt-12" (click)="clearCart()">New Sale</button>
+    </div>
+
+    <div *ngIf="!successSale" class="pos-layout">
+
+        <div class="product-panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Products</h3>
+                <div class="barcode-row">
+                    <input class="input" [(ngModel)]="barcodeInput" placeholder="Scan barcode & press Enter..."
+                        (keyup.enter)="onBarcodeEnter()" />
+                </div>
+            </div>
+
+            <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+
+            <div class="product-grid">
+                <button *ngFor="let product of products" class="product-tile" (click)="addToCart(product)"
+                    [disabled]="product.stockQuantity === 0" [class.out-of-stock]="product.stockQuantity === 0">
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-price">৳{{ product.price | number:'1.0-0' }}</div>
+                    <div class="product-stock" [class.low]="product.stockQuantity < 10">
+                        Stock: {{ product.stockQuantity }}
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <div class="cart-panel">
+            <div class="panel-header">
+                <h3 class="panel-title">Cart <span class="cart-count">{{ cartCount }}</span></h3>
+                <button *ngIf="cart.length > 0" class="btn-ghost-sm" (click)="clearCart()">Clear</button>
+            </div>
+
+            <div *ngIf="cart.length === 0" class="cart-empty">
+                <div class="cart-empty-icon">◉</div>
+                <p>Cart is empty</p>
+                <p class="hint">Click a product or scan a barcode to add items</p>
+            </div>
+
+            <div *ngIf="cart.length > 0" class="cart-items">
+                <div class="cart-item" *ngFor="let item of cart; let i = index">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">{{ item.product.name }}</div>
+                        <div class="cart-item-price">৳{{ item.unitPrice | number:'1.2-2' }} each</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="qty-btn" (click)="updateQuantity(item, item.quantity - 1)">−</button>
+                        <span class="qty-value">{{ item.quantity }}</span>
+                        <button class="qty-btn" (click)="updateQuantity(item, item.quantity + 1)">+</button>
+                    </div>
+                    <div class="cart-item-total">৳{{ (item.quantity * item.unitPrice) | number:'1.2-2' }}</div>
+                    <button class="remove-btn" (click)="removeFromCart(i)">✕</button>
+                </div>
+            </div>
+
+            <div *ngIf="cart.length > 0" class="cart-footer">
+                <div class="cart-total-row">
+                    <span class="total-label">Total</span>
+                    <span class="total-value">৳{{ cartTotal | number:'1.2-2' }}</span>
+                </div>
+                <div class="store-select">
+                    <label>Store Code</label>
+                    <input class="input" [(ngModel)]="storeCode" />
+                </div>
+                <button class="btn-checkout" (click)="submitSale()" [disabled]="submitting">
+                    {{ submitting ? 'Processing...' : 'Complete Sale' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="recent-section" *ngIf="!successSale">
+        <h2 class="section-title">Recent Sales</h2>
+        <table *ngIf="recentSales.length > 0" class="data-table">
+            <thead>
+                <tr>
+                    <th>Sale ID</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let sale of recentSales">
+                    <td class="mono">{{ sale.uniqueSaleId | slice:0:22 }}...</td>
+                    <td>{{ sale.items.length }} item(s)</td>
+                    <td>৳{{ sale.totalAmount | number:'1.2-2' }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="'badge-' + sale.status.toLowerCase()">{{ sale.status }}</span>
+                    </td>
+                    <td>{{ sale.saleTimestamp | date:'dd MMM, HH:mm' }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <div *ngIf="recentSales.length === 0" class="empty-state">No sales yet.</div>
+    </div>
+</div>

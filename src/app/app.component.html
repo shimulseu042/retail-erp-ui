@@ -1,0 +1,50 @@
+<div class="app-shell" [class.sidebar-collapsed]="!sidebarOpen">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">
+                <span class="brand-icon"></span>
+                <span class="brand-name">RetailERP</span>
+            </div>
+            <button class="toggle-btn" (click)="toggleSidebar()">
+                <span *ngIf="sidebarOpen">&#8592;</span>
+                <span *ngIf="!sidebarOpen">&#8594;</span>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a *ngFor="let item of navItems" [routerLink]="item.path" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: false }" class="nav-item">
+                <span class="nav-icon" [ngClass]="'icon-' + item.icon"></span>
+                <span class="nav-label">{{ item.label }}</span>
+            </a>
+        </nav>
+
+        <!-- <nav class="sidebar-nav">
+            <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a routerLink="/products" routerLinkActive="active" class="nav-item">
+                <span class="nav-label">Products</span>
+            </a>
+            <a routerLink="/sales" routerLinkActive="active" class="nav-item">
+                <span class="nav-label">POS / Sales</span>
+            </a>
+            <a routerLink="/sync" routerLinkActive="active" class="nav-item">
+                <span class="nav-label">Sync</span>
+            </a>
+        </nav> -->
+
+        <div class="sidebar-footer">
+            <div class="store-badge">
+                <span class="store-dot"></span>
+                <span>STORE-01 Online</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <router-outlet></router-outlet>
+    </main>
+
+</div>

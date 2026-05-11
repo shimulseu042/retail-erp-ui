@@ -1,0 +1,98 @@
+<div class="products-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Products</h1>
+            <p class="page-subtitle">{{ products.length }} active products</p>
+        </div>
+        <button class="btn-primary" (click)="showForm = !showForm">
+            {{ showForm ? '✕ Cancel' : '+ Add Product' }}
+        </button>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+    <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+    <div class="barcode-lookup">
+        <h3 class="section-label">Barcode Lookup</h3>
+        <div class="barcode-row">
+            <input class="input" [(ngModel)]="barcodeInput" placeholder="Scan or enter barcode..."
+                (keyup.enter)="searchByBarcode()" />
+            <button class="btn-secondary" (click)="searchByBarcode()">Search</button>
+        </div>
+        <div *ngIf="barcodeError" class="alert alert-error mt-8">{{ barcodeError }}</div>
+        <div *ngIf="barcodeResult" class="barcode-result">
+            <span class="result-label">Found:</span>
+            <strong>{{ barcodeResult.name }}</strong>
+            <span class="badge badge-stock">Stock: {{ barcodeResult.stockQuantity }}</span>
+            <span class="price">৳{{ barcodeResult.price | number:'1.2-2' }}</span>
+        </div>
+    </div>
+
+    <div *ngIf="showForm" class="form-card">
+        <h2 class="form-title">New Product</h2>
+        <div class="form-grid">
+            <div class="form-field">
+                <label>Product Name *</label>
+                <input class="input" [(ngModel)]="form.name" placeholder="e.g. Cotton Shirt (M)" />
+            </div>
+            <div class="form-field">
+                <label>Barcode</label>
+                <input class="input" [(ngModel)]="form.barcode" placeholder="e.g. 8901234567890" />
+            </div>
+            <div class="form-field">
+                <label>Price (৳) *</label>
+                <input class="input" type="number" [(ngModel)]="form.price" min="0" />
+            </div>
+            <div class="form-field">
+                <label>Stock Quantity</label>
+                <input class="input" type="number" [(ngModel)]="form.stockQuantity" min="0" />
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn-ghost" (click)="showForm = false; resetForm()">Cancel</button>
+            <button class="btn-primary" (click)="submitForm()" [disabled]="saving">
+                {{ saving ? 'Saving...' : 'Create Product' }}
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading products...</p>
+    </div>
+
+    <div *ngIf="!loading && products.length === 0" class="empty-state">
+        No products found. Add your first product above.
+    </div>
+
+    <table *ngIf="!loading && products.length > 0" class="data-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Barcode</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let product of products">
+                <td class="mono">{{ product.productCode }}</td>
+                <td class="bold">{{ product.name }}</td>
+                <td class="mono small">{{ product.barcode || '—' }}</td>
+                <td>৳{{ product.price | number:'1.2-2' }}</td>
+                <td>
+                    <span [class]="product.stockQuantity < 10 ? 'stock-low' : 'stock-ok'">
+                        {{ product.stockQuantity }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge" [ngClass]="product.isActive ? 'badge-synced' : 'badge-failed'">
+                        {{ product.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
